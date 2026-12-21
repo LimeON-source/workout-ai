@@ -1,7 +1,7 @@
 export const WORKOUT_MINUTES = [15, 30, 45, 60] as const;
 export type WorkoutMinutes = (typeof WORKOUT_MINUTES)[number];
 
-export const WORKOUT_GOALS = ["strength", "fat-loss", "endurance", "mobility"] as const;
+export const WORKOUT_GOALS = ["strength", "fat-loss", "endurance", "mobility", "core"] as const;
 export type WorkoutGoal = (typeof WORKOUT_GOALS)[number];
 
 export const EQUIPMENT = [

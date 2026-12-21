@@ -5,4 +5,5 @@ export const GOAL_LABELS: Record<WorkoutGoal, string> = {
   "fat-loss": "Fat loss",
   endurance: "Endurance",
   mobility: "Mobility",
+  core: "Core",
 };
