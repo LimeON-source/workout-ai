@@ -99,6 +99,14 @@ describe("POST /workout: valid model response", () => {
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual(validWorkout);
   });
+
+  it("accepts the core goal", async () => {
+    create.mockResolvedValue(modelReply(JSON.stringify(validWorkout)));
+
+    const res = await postWorkout({ ...validRequest, goal: "core" });
+
+    expect(res.status).toBe(200);
+  });
 });
 
 describe("POST /workout: malformed model response", () => {
