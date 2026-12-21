@@ -1,19 +1,8 @@
 import Form from "next/form";
 import EquipmentChips from "@/app/ui/equipment-chips";
 import SegmentedControl from "@/app/ui/segmented-control";
-import {
-  WORKOUT_GOALS,
-  WORKOUT_MINUTES,
-  WORKOUT_TYPES,
-  type WorkoutGoal,
-} from "@/lib/types";
-
-const GOAL_LABELS: Record<WorkoutGoal, string> = {
-  strength: "Strength",
-  "fat-loss": "Fat loss",
-  endurance: "Endurance",
-  mobility: "Mobility",
-};
+import { GOAL_LABELS } from "@/lib/labels";
+import { WORKOUT_GOALS, WORKOUT_MINUTES, WORKOUT_TYPES } from "@/lib/types";
 
 export default function Home() {
   return (
