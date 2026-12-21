@@ -4,7 +4,7 @@
  */
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
-	"name": "api",
+	"name": "workout-api",
 	"main": "src/index.ts",
 	"compatibility_date": "2026-12-01",
 	"assets": {
@@ -14,7 +14,26 @@
 	"observability": {
 		"enabled": true
 	},
-	"upload_source_maps": true
+	"upload_source_maps": true,
+	/**
+	 * Environments
+	 * https://developers.cloudflare.com/workers/wrangler/environments/
+	 * Each environment deploys as its own Worker (workout-api-staging, workout-api-production).
+	 * vars are not inherited from the top level, so every var is repeated in each environment.
+	 * ANTHROPIC_API_KEY is a secret and is set per environment with `wrangler secret put --env <name>`.
+	 */
+	"env": {
+		"staging": {
+			"vars": {
+				"ALLOWED_ORIGINS": "http://localhost:3000"
+			}
+		},
+		"production": {
+			"vars": {
+				"ALLOWED_ORIGINS": "https://example.invalid"
+			}
+		}
+	}
 	/**
 	 * Smart Placement
 	 * https://developers.cloudflare.com/workers/configuration/smart-placement/#smart-placement
