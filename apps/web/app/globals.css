@@ -1,26 +1,46 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-ink: #15171c; /* text, main buttons */
+  --color-volt: #c8f169; /* the next action and selected choices, always with ink text */
+  --color-moss: #3b6300; /* links, active icons */
+  --color-slate: #5e6470; /* secondary text */
+  --color-ground: #f6f6f3; /* page background */
+  --color-card: #ffffff; /* cards, inputs, text on ink */
+  --color-mist: #e5e6e1; /* lines, unselected chips, secondary text on ink */
+  --color-ember: #c2410c; /* error messages only */
+  --color-ember-tint: color-mix(in srgb, var(--color-ember) 6%, var(--color-card));
+
+  --text-label: 0.8125rem; /* 13px */
+  --text-label--line-height: 1.125rem;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-space-grotesk);
 }
 
-@media (prefers-color-scheme: dark) {
+@layer base {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    color-scheme: light;
+  }
+
+  body {
+    @apply bg-ground font-sans text-base text-ink;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display font-bold;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ink;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Main buttons: 56px tall, 16px corners. Add the colours where they are used. */
+@utility button {
+  @apply inline-flex min-h-14 cursor-pointer items-center justify-center gap-2 rounded-2xl px-3 text-center font-semibold;
 }

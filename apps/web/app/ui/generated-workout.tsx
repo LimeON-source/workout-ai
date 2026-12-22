@@ -64,32 +64,32 @@ export default function GeneratedWorkout() {
     return <ErrorMessage message={result.error} onRetry={() => setAttempt((a) => a + 1)} />;
   }
 
-  return <WorkoutView workout={result.workout} />;
+  return <WorkoutView workout={result.workout} request={request} />;
 }
 
 function ErrorMessage({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
     <div
       role="alert"
-      className="flex flex-col gap-4 rounded-2xl border border-red-200 bg-red-50 p-5 dark:border-red-900 dark:bg-red-950/40"
+      className="flex flex-col gap-4 rounded-2xl border border-mist bg-ember-tint p-5"
     >
       <div>
-        <h1 className="text-lg font-semibold">We couldn&apos;t build your workout</h1>
-        <p className="mt-1 text-zinc-700 dark:text-zinc-300">{message}</p>
+        <h1 className="text-xl text-ember">We couldn&apos;t build your workout</h1>
+        <p className="mt-1">{message}</p>
       </div>
       <div className="flex gap-3">
         {onRetry && (
           <button
             type="button"
             onClick={onRetry}
-            className="h-12 flex-1 rounded-full bg-foreground font-medium text-background"
+            className="button flex-1 bg-ink text-card"
           >
             Try again
           </button>
         )}
         <Link
           href="/"
-          className="inline-flex h-12 flex-1 items-center justify-center rounded-full border border-zinc-300 font-medium dark:border-zinc-700"
+          className="button flex-1 border border-ink bg-card"
         >
           Change choices
         </Link>

@@ -10,10 +10,10 @@ export const metadata: Metadata = {
 
 export default function WorkoutPage() {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-col gap-8 px-4 py-8">
+    <main className="mx-auto flex w-full max-w-xl flex-col gap-6 px-4 py-8">
       <Link
         href="/"
-        className="-ml-2 -mb-6 inline-flex min-h-11 items-center self-start px-2 text-sm font-medium text-zinc-600 dark:text-zinc-400"
+        className="-ml-2 -mb-4 inline-flex min-h-11 items-center self-start px-2 font-semibold text-moss"
       >
         ← New workout
       </Link>
