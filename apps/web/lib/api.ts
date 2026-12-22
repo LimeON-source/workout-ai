@@ -18,23 +18,44 @@ function isOneOf<T extends string | number>(list: readonly T[], value: unknown):
   return list.includes(value as T);
 }
 
-/** Reads the form's query string (e.g. ?minutes=30&goal=strength&equipment=bands&type=EMOM). */
-export function parseWorkoutRequest(params: URLSearchParams): WorkoutRequest | null {
-  const minutes = Number(params.get("minutes"));
-  const goal = params.get("goal");
-  const type = params.get("type");
-  const equipment = params.getAll("equipment");
+/** Checks untrusted choices. A missing or empty goal or type means the coach decides. */
+export function toWorkoutRequest(
+  choices: Partial<Record<keyof WorkoutRequest, unknown>>,
+): WorkoutRequest | null {
+  const { minutes, equipment } = choices;
+  const goal = choices.goal || undefined;
+  const type = choices.type || undefined;
 
   if (
     !isOneOf(WORKOUT_MINUTES, minutes) ||
-    !isOneOf(WORKOUT_GOALS, goal) ||
-    !isOneOf(WORKOUT_TYPES, type) ||
+    (goal !== undefined && !isOneOf(WORKOUT_GOALS, goal)) ||
+    (type !== undefined && !isOneOf(WORKOUT_TYPES, type)) ||
+    !Array.isArray(equipment) ||
     equipment.length === 0 ||
     !equipment.every((e): e is Equipment => isOneOf(EQUIPMENT, e))
   ) {
     return null;
   }
-  return { minutes, goal, type, equipment };
+  return { minutes, ...(goal && { goal }), equipment, ...(type && { type }) };
+}
+
+/** Reads the form's data or query string (e.g. ?minutes=30&goal=strength&equipment=bands&type=EMOM). */
+export function parseWorkoutRequest(params: URLSearchParams | FormData): WorkoutRequest | null {
+  return toWorkoutRequest({
+    minutes: Number(params.get("minutes")),
+    goal: params.get("goal"),
+    equipment: params.getAll("equipment"),
+    type: params.get("type"),
+  });
+}
+
+/** The reverse of parseWorkoutRequest. */
+export function toQueryString({ minutes, goal, equipment, type }: WorkoutRequest): string {
+  const params = new URLSearchParams({ minutes: `${minutes}` });
+  if (goal) params.set("goal", goal);
+  for (const item of equipment) params.append("equipment", item);
+  if (type) params.set("type", type);
+  return params.toString();
 }
 
 function messageForStatus(status: number): string {

@@ -17,11 +17,12 @@ export type Equipment = (typeof EQUIPMENT)[number];
 export const WORKOUT_TYPES = ["AMRAP", "EMOM"] as const;
 export type WorkoutType = (typeof WORKOUT_TYPES)[number];
 
+// goal and type are left out when the user lets the coach decide.
 export type WorkoutRequest = {
   minutes: WorkoutMinutes;
-  goal: WorkoutGoal;
+  goal?: WorkoutGoal;
   equipment: Equipment[];
-  type: WorkoutType;
+  type?: WorkoutType;
 };
 
 type ExerciseBase = {

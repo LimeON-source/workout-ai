@@ -1,6 +1,6 @@
-type Option<T extends string | number> = { value: T; label: string };
+type Option<T extends string | number> = { value: T; label: string; help?: string };
 
-// Radio group styled as a segmented control. Pure CSS, so it stays a server component.
+// Radio group styled as a segmented control. Pure CSS, no client state.
 export default function SegmentedControl<T extends string | number>({
   name,
   legend,
@@ -21,7 +21,7 @@ export default function SegmentedControl<T extends string | number>({
         {options.map((option) => (
           <label
             key={option.value}
-            className="flex min-h-11 cursor-pointer items-center justify-center rounded-lg px-2 text-sm font-medium text-zinc-600 transition-colors has-checked:bg-white has-checked:text-foreground has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-foreground dark:text-zinc-400 dark:has-checked:bg-zinc-700"
+            className="flex min-h-11 cursor-pointer flex-col items-center justify-center rounded-lg px-2 py-1.5 text-center text-sm font-medium text-zinc-600 transition-colors has-checked:bg-white has-checked:text-foreground has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-foreground dark:text-zinc-400 dark:has-checked:bg-zinc-700"
           >
             <input
               type="radio"
@@ -31,6 +31,7 @@ export default function SegmentedControl<T extends string | number>({
               className="sr-only"
             />
             {option.label}
+            {option.help && <span className="text-xs font-normal">{option.help}</span>}
           </label>
         ))}
       </div>
