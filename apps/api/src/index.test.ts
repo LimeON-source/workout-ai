@@ -1,4 +1,6 @@
+import { fileURLToPath } from "node:url";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { unstable_readConfig } from "wrangler";
 
 // Replace the Anthropic client with a stub so tests never touch the network.
 // The real error classes are kept, because the route checks errors with instanceof.
@@ -212,4 +214,54 @@ describe("CORS", () => {
 
     expect(corsHeaders(res)).toEqual([]);
   });
+});
+
+// These run against the real vars in wrangler.jsonc, so a bad edit there fails the tests.
+describe("CORS with the deployed config", () => {
+  const PRODUCTION = "https://workout-ai-tau.vercel.app";
+  const PREVIEW = "https://workout-ai-a1b2c3d4e-lkrivickas-gmailcoms-projects.vercel.app";
+  const config = fileURLToPath(new URL("../wrangler.jsonc", import.meta.url).href);
+
+  const varsFor = (name: string) => unstable_readConfig({ config, env: name }).vars;
+  const staging = varsFor("staging");
+  const production = varsFor("production");
+
+  async function allowedOrigin(origin: string, vars: Record<string, unknown>) {
+    const res = await app.request(
+      "/workout",
+      { method: "OPTIONS", headers: { origin, "access-control-request-method": "POST" } },
+      vars as unknown as CloudflareBindings,
+    );
+    return res.headers.get("access-control-allow-origin");
+  }
+
+  it("allows a preview URL and localhost in staging", async () => {
+    expect(await allowedOrigin(PREVIEW, staging)).toBe(PREVIEW);
+    expect(await allowedOrigin("http://localhost:3000", staging)).toBe("http://localhost:3000");
+  });
+
+  it("allows the production site but not previews in production", async () => {
+    expect(await allowedOrigin(PRODUCTION, production)).toBe(PRODUCTION);
+    expect(await allowedOrigin(PREVIEW, production)).toBeNull();
+  });
+
+  it.each([
+    `${PRODUCTION}.evil.com`,
+    `${PREVIEW}.evil.com`,
+    `https://evil.com/${PREVIEW}`,
+    PREVIEW.replace(".vercel.app", "xvercel.app"),
+  ])("rejects the look-alike %s", async (origin) => {
+    expect(await allowedOrigin(origin, staging)).toBeNull();
+    expect(await allowedOrigin(origin, production)).toBeNull();
+  });
+
+  it.each(["https://workout-ai-", "^(https://$"])(
+    "allows nothing when the pattern is unanchored or invalid: %s",
+    async (pattern) => {
+      const log = vi.spyOn(console, "error").mockImplementation(() => {});
+      expect(await allowedOrigin(PREVIEW, { ALLOWED_ORIGIN_PATTERN: pattern })).toBeNull();
+      expect(log).toHaveBeenCalledOnce();
+      log.mockRestore();
+    },
+  );
 });

@@ -25,12 +25,14 @@
 	"env": {
 		"staging": {
 			"vars": {
-				"ALLOWED_ORIGINS": "http://localhost:3000"
+				"ALLOWED_ORIGINS": "http://localhost:3000",
+				// Vercel preview deployments of this project. Staging only.
+				"ALLOWED_ORIGIN_PATTERN": "^https://workout-ai-[a-z0-9]+-lkrivickas-gmailcoms-projects\\.vercel\\.app$"
 			}
 		},
 		"production": {
 			"vars": {
-				"ALLOWED_ORIGINS": "https://example.invalid"
+				"ALLOWED_ORIGINS": "https://workout-ai-tau.vercel.app"
 			}
 		}
 	}
