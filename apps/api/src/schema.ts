@@ -14,11 +14,12 @@ export const EQUIPMENT = [
 ] as const;
 export const WORKOUT_TYPES = ["AMRAP", "EMOM"] as const;
 
+// goal and type (the workout format) are optional: when one is left out, the model chooses it.
 export const WorkoutRequestSchema = z.object({
   minutes: z.union(WORKOUT_MINUTES.map((m) => z.literal(m))),
-  goal: z.enum(WORKOUT_GOALS),
+  goal: z.enum(WORKOUT_GOALS).optional(),
   equipment: z.array(z.enum(EQUIPMENT)).min(1),
-  type: z.enum(WORKOUT_TYPES),
+  type: z.enum(WORKOUT_TYPES).optional(),
 });
 export type WorkoutRequest = z.infer<typeof WorkoutRequestSchema>;
 

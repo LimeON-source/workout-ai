@@ -111,6 +111,47 @@ describe("POST /workout: valid model response", () => {
   });
 });
 
+describe("POST /workout: optional goal and type", () => {
+  const { goal, type, ...required } = validRequest;
+
+  const sentPrompt = () => create.mock.calls[0][0].messages[0].content;
+
+  beforeEach(() => {
+    create.mockResolvedValue(modelReply(JSON.stringify(validWorkout)));
+  });
+
+  it("returns 200 without a goal or type, including the type the model chose", async () => {
+    const res = await postWorkout(required);
+
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual(validWorkout);
+    expect(sentPrompt()).toBe("minutes: 30\nequipment: dumbbells");
+  });
+
+  it("sends only the choice that was made", async () => {
+    expect((await postWorkout({ ...required, goal })).status).toBe(200);
+    expect(sentPrompt()).toBe("minutes: 30\ngoal: strength\nequipment: dumbbells");
+
+    create.mockClear();
+    expect((await postWorkout({ ...required, type })).status).toBe(200);
+    expect(sentPrompt()).toBe("minutes: 30\nequipment: dumbbells\ntype: EMOM");
+  });
+
+  it("sends the same prompt as before when both are given", async () => {
+    expect((await postWorkout(validRequest)).status).toBe(200);
+    expect(sentPrompt()).toBe(
+      "minutes: 30\ngoal: strength\nequipment: dumbbells\ntype: EMOM",
+    );
+  });
+
+  it("still returns 400 for an invalid goal when type is left out", async () => {
+    const res = await postWorkout({ ...required, goal: "bulk" });
+
+    expect(res.status).toBe(400);
+    expect(create).not.toHaveBeenCalled();
+  });
+});
+
 describe("POST /workout: malformed model response", () => {
   beforeEach(() => {
     // The route logs bad model output; keep test output clean.
