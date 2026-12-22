@@ -6,7 +6,7 @@ import Link from "next/link";
 import WorkoutLoading from "@/app/ui/workout-loading";
 import WorkoutView from "@/app/ui/workout-view";
 import { WorkoutError, generateWorkout, parseWorkoutRequest } from "@/lib/api";
-import { GOAL_LABELS } from "@/lib/labels";
+import { summarizeChoices } from "@/lib/labels";
 import type { WorkoutResponse } from "@/lib/types";
 
 type Result = { key: string } & ({ workout: WorkoutResponse } | { error: string });
@@ -40,8 +40,12 @@ export default function GeneratedWorkout() {
         });
       },
     );
-    // Cancel the request if the user leaves or the query changes.
-    return () => controller.abort();
+    // Runs when the user leaves or the query changes. Next keeps this page's state while it
+    // is hidden, so drop the result too: generating the same choices again starts fresh.
+    return () => {
+      controller.abort();
+      setResult(null);
+    };
   }, [query, attempt]);
 
   if (!request) {
@@ -52,9 +56,7 @@ export default function GeneratedWorkout() {
 
   if (result?.key !== key) {
     return (
-      <WorkoutLoading
-        summary={`${request.minutes} min · ${GOAL_LABELS[request.goal]} · ${request.type}`}
-      />
+      <WorkoutLoading summary={summarizeChoices(request)} />
     );
   }
 

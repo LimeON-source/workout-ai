@@ -1,16 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { EQUIPMENT_LABELS } from "@/lib/labels";
 import { EQUIPMENT, type Equipment } from "@/lib/types";
-
-const LABELS: Record<Equipment, string> = {
-  none: "None",
-  dumbbells: "Dumbbells",
-  kettlebell: "Kettlebell",
-  bands: "Bands",
-  "pull-up-bar": "Pull-up bar",
-  "full-gym": "Full gym",
-};
 
 // "None" is exclusive: picking it clears the rest, picking anything else clears it.
 function toggle(selected: Equipment[], item: Equipment): Equipment[] {
@@ -21,8 +13,14 @@ function toggle(selected: Equipment[], item: Equipment): Equipment[] {
   return next.length > 0 ? next : ["none"];
 }
 
-export default function EquipmentChips({ name }: { name: string }) {
-  const [selected, setSelected] = useState<Equipment[]>(["none"]);
+export default function EquipmentChips({
+  name,
+  defaultSelected = ["none"],
+}: {
+  name: string;
+  defaultSelected?: Equipment[];
+}) {
+  const [selected, setSelected] = useState<Equipment[]>(defaultSelected);
 
   return (
     <fieldset className="flex flex-col gap-2">
@@ -41,7 +39,7 @@ export default function EquipmentChips({ name }: { name: string }) {
               onChange={() => setSelected((s) => toggle(s, item))}
               className="sr-only"
             />
-            {LABELS[item]}
+            {EQUIPMENT_LABELS[item]}
           </label>
         ))}
       </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { TYPE_LABELS } from "@/lib/labels";
 import type { Exercise, WorkoutResponse } from "@/lib/types";
 
 type Status = "idle" | "running" | "paused" | "done";
@@ -95,9 +96,9 @@ export default function WorkoutTimer({ workout }: { workout: WorkoutResponse }) 
 
   return (
     <section className="flex flex-col gap-6 rounded-2xl bg-zinc-100 p-5 dark:bg-zinc-900">
-      <div className="flex items-baseline justify-between text-sm text-zinc-600 dark:text-zinc-400">
-        <span className="font-semibold uppercase tracking-wide">{type}</span>
-        <span>{durationMinutes} min</span>
+      <div className="flex items-baseline justify-between gap-4 text-sm text-zinc-600 dark:text-zinc-400">
+        <span className="font-semibold">{TYPE_LABELS[type]}</span>
+        <span className="shrink-0">{durationMinutes} min</span>
       </div>
 
       {status === "done" ? (
