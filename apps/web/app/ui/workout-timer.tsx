@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { IconClock, IconPlayerPlay } from "@tabler/icons-react";
+import { ICON_PROPS } from "@/app/ui/icons";
 import { TYPE_LABELS } from "@/lib/labels";
 import type { Exercise, WorkoutResponse } from "@/lib/types";
 
@@ -95,46 +97,49 @@ export default function WorkoutTimer({ workout }: { workout: WorkoutResponse }) 
   const secondsLeftInMinute = Math.ceil((60_000 - (elapsedMs % 60_000)) / 1000);
 
   return (
-    <section className="flex flex-col gap-6 rounded-2xl bg-zinc-100 p-5 dark:bg-zinc-900">
-      <div className="flex items-baseline justify-between gap-4 text-sm text-zinc-600 dark:text-zinc-400">
+    <section className="flex flex-col gap-6 rounded-[20px] bg-ink p-5 text-card">
+      <div className="flex items-center justify-between gap-4 text-label text-mist">
         <span className="font-semibold">{TYPE_LABELS[type]}</span>
-        <span className="shrink-0">{durationMinutes} min</span>
+        <span className="inline-flex shrink-0 items-center gap-1.5">
+          <IconClock {...ICON_PROPS} />
+          {durationMinutes} min
+        </span>
       </div>
 
       {status === "done" ? (
-        <p className="text-center text-4xl font-bold">Done!</p>
+        <p className="text-center font-display text-5xl font-bold text-volt">Done!</p>
       ) : type === "EMOM" ? (
         <div className="flex flex-col items-center gap-2 text-center">
-          <p className="text-sm text-zinc-600 dark:text-zinc-400">
+          <p className="text-label text-mist">
             Minute {minute + 1} of {durationMinutes} · Round {round} of {totalRounds}
           </p>
-          <p className="font-mono text-7xl font-bold tabular-nums">
+          <p className="font-display text-7xl font-bold text-volt tabular-nums">
             {formatTime(secondsLeftInMinute)}
           </p>
-          <p className="text-2xl font-semibold">{current.name}</p>
+          <p className="font-display text-2xl font-bold">{current.name}</p>
           <p className="text-lg">{prescription(current)}</p>
           {current.notes && (
-            <p className="text-sm text-zinc-600 dark:text-zinc-400">{current.notes}</p>
+            <p className="text-label text-mist">{current.notes}</p>
           )}
           {next && (
-            <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
+            <p className="mt-2 text-label text-mist">
               Next: {next.name} · {prescription(next)}
             </p>
           )}
-          <p className="text-sm text-zinc-600 dark:text-zinc-400">
+          <p className="text-label text-mist">
             Total left {formatTime(remainingSeconds)}
           </p>
         </div>
       ) : (
         <div className="flex flex-col items-center gap-4 text-center">
-          <p className="font-mono text-7xl font-bold tabular-nums">
+          <p className="font-display text-7xl font-bold text-volt tabular-nums">
             {formatTime(remainingSeconds)}
           </p>
           <ol className="w-full space-y-1 text-left">
             {exercises.map((exercise) => (
               <li key={exercise.name} className="flex justify-between gap-4">
                 <span>{exercise.name}</span>
-                <span className="text-zinc-600 dark:text-zinc-400">
+                <span className="text-mist">
                   {prescription(exercise)}
                 </span>
               </li>
@@ -144,18 +149,18 @@ export default function WorkoutTimer({ workout }: { workout: WorkoutResponse }) 
             <button
               type="button"
               onClick={() => setRounds((r) => Math.max(0, r - 1))}
-              className="h-12 w-12 rounded-full border border-zinc-300 text-xl dark:border-zinc-700"
+              className="size-12 cursor-pointer rounded-2xl border border-mist text-xl focus-visible:outline-volt"
               aria-label="Remove a round"
             >
               −
             </button>
             <span className="text-lg">
-              Rounds: <span className="font-bold tabular-nums">{rounds}</span>
+              Rounds: <span className="font-display font-bold tabular-nums">{rounds}</span>
             </span>
             <button
               type="button"
               onClick={() => setRounds((r) => r + 1)}
-              className="h-12 w-12 rounded-full border border-zinc-300 text-xl dark:border-zinc-700"
+              className="size-12 cursor-pointer rounded-2xl border border-mist text-xl focus-visible:outline-volt"
               aria-label="Add a round"
             >
               +
@@ -169,7 +174,7 @@ export default function WorkoutTimer({ workout }: { workout: WorkoutResponse }) 
           <button
             type="button"
             onClick={pause}
-            className="h-12 flex-1 rounded-full bg-foreground font-medium text-background"
+            className="button flex-1 bg-volt text-ink focus-visible:outline-volt"
           >
             Pause
           </button>
@@ -178,8 +183,9 @@ export default function WorkoutTimer({ workout }: { workout: WorkoutResponse }) 
             <button
               type="button"
               onClick={start}
-              className="h-12 flex-1 rounded-full bg-foreground font-medium text-background"
+              className="button flex-1 bg-volt text-ink focus-visible:outline-volt"
             >
+              <IconPlayerPlay {...ICON_PROPS} />
               {status === "paused" ? "Resume" : "Start"}
             </button>
           )
@@ -187,7 +193,7 @@ export default function WorkoutTimer({ workout }: { workout: WorkoutResponse }) 
         <button
           type="button"
           onClick={reset}
-          className="h-12 flex-1 rounded-full border border-zinc-300 font-medium dark:border-zinc-700"
+          className="button flex-1 border border-mist focus-visible:outline-volt"
         >
           Reset
         </button>

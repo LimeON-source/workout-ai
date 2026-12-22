@@ -1,5 +1,8 @@
+import { IconClock } from "@tabler/icons-react";
+import { GOAL_ICONS, ICON_PROPS } from "@/app/ui/icons";
 import WorkoutTimer from "@/app/ui/workout-timer";
-import type { Exercise, WorkoutResponse, WorkoutType } from "@/lib/types";
+import { GOAL_LABELS } from "@/lib/labels";
+import type { Exercise, WorkoutRequest, WorkoutResponse, WorkoutType } from "@/lib/types";
 
 function setsAndReps(exercise: Exercise) {
   const amount =
@@ -12,51 +15,71 @@ function rest(exercise: Exercise, type: WorkoutType) {
   return type === "EMOM" ? "Rest for the rest of the minute" : "No rest";
 }
 
-export default function WorkoutView({ workout }: { workout: WorkoutResponse }) {
+const CARD = "divide-y divide-mist rounded-[20px] border border-mist bg-card px-5";
+
+function Steps({ title, steps }: { title: string; steps: string[] }) {
+  return (
+    <section>
+      <h2 className="mb-3 text-xl">{title}</h2>
+      <ul className={CARD}>
+        {steps.map((step) => (
+          <li key={step} className="py-4">
+            {step}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+export default function WorkoutView({
+  workout,
+  request,
+}: {
+  workout: WorkoutResponse;
+  request: WorkoutRequest;
+}) {
+  const GoalIcon = request.goal && GOAL_ICONS[request.goal];
+
   return (
     <>
-      <h1 className="text-2xl font-bold">{workout.title}</h1>
+      <div>
+        <h1 className="text-3xl">{workout.title}</h1>
+        <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 font-display font-bold">
+          {request.goal && GoalIcon && (
+            <span className="inline-flex items-center gap-1.5">
+              <GoalIcon {...ICON_PROPS} className="text-moss" />
+              {GOAL_LABELS[request.goal]}
+            </span>
+          )}
+          <span className="inline-flex items-center gap-1.5">
+            <IconClock {...ICON_PROPS} className="text-moss" />
+            {request.minutes} min
+          </span>
+        </p>
+      </div>
+
+      <WorkoutTimer workout={workout} />
+
+      <Steps title="Warm-up" steps={workout.warmUp} />
 
       <section>
-        <h2 className="mb-2 text-lg font-semibold">Warm-up</h2>
-        <ul className="list-disc space-y-1 pl-5">
-          {workout.warmUp.map((step) => (
-            <li key={step}>{step}</li>
-          ))}
-        </ul>
-      </section>
-
-      <section>
-        <h2 className="mb-3 text-lg font-semibold">Exercises</h2>
-        <ol className="flex flex-col gap-3">
+        <h2 className="mb-3 text-xl">Exercises</h2>
+        <ol className={CARD}>
           {workout.exercises.map((exercise) => (
-            <li
-              key={exercise.name}
-              className="rounded-2xl border border-zinc-200 p-4 dark:border-zinc-800"
-            >
-              <h3 className="font-semibold">{exercise.name}</h3>
-              <p className="mt-1 text-lg tabular-nums">{setsAndReps(exercise)}</p>
-              <p className="text-sm text-zinc-600 dark:text-zinc-400">
-                {rest(exercise, workout.type)}
-              </p>
+            <li key={exercise.name} className="py-4">
+              <h3>{exercise.name}</h3>
+              <p className="mt-1 tabular-nums">{setsAndReps(exercise)}</p>
+              <p className="text-label text-slate">{rest(exercise, workout.type)}</p>
               {exercise.notes && (
-                <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">{exercise.notes}</p>
+                <p className="mt-2 text-label text-slate">{exercise.notes}</p>
               )}
             </li>
           ))}
         </ol>
       </section>
 
-      <WorkoutTimer workout={workout} />
-
-      <section>
-        <h2 className="mb-2 text-lg font-semibold">Cool-down</h2>
-        <ul className="list-disc space-y-1 pl-5">
-          {workout.coolDown.map((step) => (
-            <li key={step}>{step}</li>
-          ))}
-        </ul>
-      </section>
+      <Steps title="Cool-down" steps={workout.coolDown} />
     </>
   );
 }

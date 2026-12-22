@@ -24,12 +24,12 @@ export default function EquipmentChips({
 
   return (
     <fieldset className="flex flex-col gap-2">
-      <legend className="mb-2 text-sm font-semibold">Equipment</legend>
+      <legend className="mb-2 text-label font-semibold">Equipment</legend>
       <div className="flex flex-wrap gap-2">
         {EQUIPMENT.map((item) => (
           <label
             key={item}
-            className="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-zinc-300 px-4 text-sm font-medium transition-colors has-checked:border-foreground has-checked:bg-foreground has-checked:text-background has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-foreground dark:border-zinc-700"
+            className="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-mist bg-mist px-4 text-label font-semibold transition-colors has-checked:border-ink has-checked:bg-volt has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink"
           >
             <input
               type="checkbox"
