@@ -120,10 +120,15 @@ app.post("/workout", async (c) => {
 });
 
 function buildUserPrompt(req: WorkoutRequest): string {
-  return `minutes: ${req.minutes}
-goal: ${req.goal}
-equipment: ${req.equipment.join(", ")}
-type: ${req.type}`;
+  // Leave out the line for an optional choice the user didn't make; SYSTEM_PROMPT covers that case.
+  return [
+    `minutes: ${req.minutes}`,
+    req.goal && `goal: ${req.goal}`,
+    `equipment: ${req.equipment.join(", ")}`,
+    req.type && `type: ${req.type}`,
+  ]
+    .filter(Boolean)
+    .join("\n");
 }
 
 function isAllowedOrigin(origin: string, env: Bindings): boolean {
