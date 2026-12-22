@@ -11,6 +11,9 @@ type Bindings = CloudflareBindings & {
   // Comma-separated origins allowed to call the API from a browser,
   // e.g. "http://localhost:3000,https://workout.example.com".
   ALLOWED_ORIGINS?: string;
+  // Optional regular expression for origins that can't be listed one by one, such as
+  // preview deployments. Must be anchored with ^ and $ so it matches the whole origin.
+  ALLOWED_ORIGIN_PATTERN?: string;
 };
 
 // Haiku is the fast, cheap model and is enough for generating a single workout.
@@ -18,12 +21,12 @@ const MODEL = "claude-haiku-5-5";
 
 const app = new Hono<{ Bindings: Bindings }>();
 
-// Only origins listed in ALLOWED_ORIGINS get CORS headers. Hono's cors() would still
+// Only origins allowed by ALLOWED_ORIGINS or ALLOWED_ORIGIN_PATTERN get CORS headers. Hono's cors() would still
 // send Allow-Methods/Allow-Headers on a preflight from any origin, so it runs only for
 // allowed ones. Requests without an Origin header (curl, server-to-server) pass through.
 app.use("/workout", async (c, next) => {
   const origin = c.req.header("origin");
-  if (origin && parseAllowedOrigins(c.env.ALLOWED_ORIGINS).includes(origin)) {
+  if (origin && isAllowedOrigin(origin, c.env)) {
     return cors({ origin, allowMethods: ["POST"], allowHeaders: ["Content-Type"] })(c, next);
   }
   await next();
@@ -121,6 +124,29 @@ function buildUserPrompt(req: WorkoutRequest): string {
 goal: ${req.goal}
 equipment: ${req.equipment.join(", ")}
 type: ${req.type}`;
+}
+
+function isAllowedOrigin(origin: string, env: Bindings): boolean {
+  return (
+    parseAllowedOrigins(env.ALLOWED_ORIGINS).includes(origin) ||
+    matchesOriginPattern(origin, env.ALLOWED_ORIGIN_PATTERN)
+  );
+}
+
+// A pattern that is unanchored or invalid allows nothing, so a config mistake can't
+// open the API to look-alike origins or crash the request.
+function matchesOriginPattern(origin: string, pattern: string | undefined): boolean {
+  if (!pattern) return false;
+  if (!pattern.startsWith("^") || !pattern.endsWith("$")) {
+    console.error("ALLOWED_ORIGIN_PATTERN must start with ^ and end with $");
+    return false;
+  }
+  try {
+    return new RegExp(pattern).test(origin);
+  } catch (error) {
+    console.error("ALLOWED_ORIGIN_PATTERN is not a valid regular expression:", error);
+    return false;
+  }
 }
 
 function parseAllowedOrigins(value: string | undefined): string[] {
